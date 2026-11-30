@@ -24,10 +24,15 @@ jobs:
         run: |
           set -euo pipefail
           case "$PLACE" in *[!A-Za-z0-9_-]*|"") echo "Bad Place ID"; exit 1;; esac
-          curl -fsS --max-time 20 \
+          code=$(curl -sS --max-time 20 -w '%{http_code}' \
             -H "X-Goog-Api-Key: $KEY" \
             -H "X-Goog-FieldMask: rating,userRatingCount" \
-            "https://places.googleapis.com/v1/places/$PLACE" -o /tmp/raw.json
+            "https://places.googleapis.com/v1/places/$PLACE" -o /tmp/raw.json)
+          if [ "$code" != "200" ]; then
+            echo "Google returned HTTP $code"
+            jq -r '.error | "\(.status): \(.message)"' /tmp/raw.json || true
+            exit 1
+          fi
           # Keep only the two numbers, and only if they make sense.
           jq -e '(.rating|type=="number" and .>=1 and .<=5) and (.userRatingCount|type=="number" and .>=1 and .<=100000)' /tmp/raw.json > /dev/null
           jq '{rating: .rating, userRatingCount: .userRatingCount, updated: (now|todate)}' /tmp/raw.json > rating.json
