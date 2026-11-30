@@ -1,0 +1,12 @@
+# Never commit secrets or local junk
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*credentials*
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.claude/

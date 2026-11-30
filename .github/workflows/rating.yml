@@ -1,0 +1,44 @@
+# Once a day: fetch the Google rating and review count, save to rating.json.
+# Needs two GitHub secrets: GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID.
+# If anything looks wrong, it changes nothing and the site keeps the last good file
+# (or hides the rating if there never was one).
+name: Update Google rating
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 10:17 UTC, early morning in Toronto
+  workflow_dispatch: {}
+permissions:
+  contents: write            # only to commit rating.json
+jobs:
+  rating:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: true
+      - name: Fetch rating
+        env:
+          KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          PLACE: ${{ secrets.GOOGLE_PLACE_ID }}
+        run: |
+          set -euo pipefail
+          case "$PLACE" in *[!A-Za-z0-9_-]*|"") echo "Bad Place ID"; exit 1;; esac
+          curl -fsS --max-time 20 \
+            -H "X-Goog-Api-Key: $KEY" \
+            -H "X-Goog-FieldMask: rating,userRatingCount" \
+            "https://places.googleapis.com/v1/places/$PLACE" -o /tmp/raw.json
+          # Keep only the two numbers, and only if they make sense.
+          jq -e '(.rating|type=="number" and .>=1 and .<=5) and (.userRatingCount|type=="number" and .>=1 and .<=100000)' /tmp/raw.json > /dev/null
+          jq '{rating: .rating, userRatingCount: .userRatingCount, updated: (now|todate)}' /tmp/raw.json > rating.json
+          cat rating.json
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- rating.json && git ls-files --error-unmatch rating.json >/dev/null 2>&1; then
+            echo "No change"; exit 0
+          fi
+          git config user.name "rating-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rating.json
+          git commit -m "Update Google rating"
+          git push
