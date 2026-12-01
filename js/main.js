@@ -133,7 +133,35 @@
     render(false);
   }
 
+  // Hero photo: a different watch on the bench each visit (Vacheron stays if JS is off).
+  var BENCH = [
+    { src: 'photos/hero-vacheron-overseas.jpg', w: 1100, h: 1467, pos: 'center 45%', name: 'Vacheron Constantin Overseas', alt: 'Vacheron Constantin Overseas with a pink dial, held in a gloved hand at the Dialside bench' },
+    { src: 'photos/work-rolex-datejust.jpg', w: 800, h: 1295, pos: 'center 50%', name: 'Rolex Datejust', alt: 'Rolex Datejust, two-tone with diamond bezel' },
+    { src: 'photos/work-tissot-prx.jpg', w: 800, h: 1568, pos: 'center 62%', name: 'Tissot PRX Powermatic 80', alt: 'Tissot PRX Powermatic 80 with blue dial on a blue rubber strap' },
+    { src: 'photos/work-hamilton-khaki.jpg', w: 800, h: 624, pos: 'center 50%', name: 'Hamilton Khaki Automatic', alt: 'Hamilton Khaki Automatic on the wrist, black rubber strap' },
+    { src: 'photos/work-movado-series800.jpg', w: 800, h: 1576, pos: 'center 48%', name: 'Movado Series 800', alt: 'Movado Series 800 with black dial on a rubber strap' },
+    { src: 'photos/work-timex-indiglo.jpg', w: 800, h: 1592, pos: 'center 55%', name: 'Timex Indiglo', alt: 'Timex Indiglo with gold expansion bracelet' }
+  ];
+  function pickBench() {
+    var img = document.querySelector('[data-bench-img]');
+    var name = document.querySelector('[data-bench-name]');
+    if (!img || !name) return;
+    var last = -1;
+    try { last = parseInt(sessionStorage.getItem('benchPick'), 10); } catch (e) {}
+    var i = Math.floor(Math.random() * BENCH.length);
+    if (i === last) i = (i + 1) % BENCH.length; // no repeat on reload
+    try { sessionStorage.setItem('benchPick', String(i)); } catch (e) {}
+    var b = BENCH[i];
+    if (i === 0) return; // already in the HTML
+    img.width = b.w; img.height = b.h;
+    img.style.objectPosition = b.pos;
+    img.alt = b.alt;
+    img.src = b.src;
+    name.textContent = b.name;
+  }
+
   function start() {
+    pickBench();
     paintStatus();
     setInterval(paintStatus, 60000);
     loadRating();
