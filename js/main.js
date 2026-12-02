@@ -1,4 +1,4 @@
-// Dialside site script. No third-party code, no network calls except our own rating.json.
+// Dialside site script. No third-party code except the Cloudflare visit counter (in the HTML).
 // Visitor text only ever goes into the text message and is shown with textContent.
 (function () {
   'use strict';
