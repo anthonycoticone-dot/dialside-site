@@ -127,7 +127,7 @@ p{margin:0}
 .marquee-set .first{font-family:var(--small);font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold)}
 
 /* ---------- Sections ---------- */
-.section{padding-top:80px;padding-bottom:72px;scroll-margin-top:80px}
+.section{padding-top:80px;padding-bottom:72px;scroll-margin-top:120px}
 @media (min-width:721px){.section{padding-top:104px;padding-bottom:88px}}
 .band{background:var(--panel-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px}
@@ -251,7 +251,7 @@ p{margin:0}
 .q p{margin:0 0 22px;color:var(--text-2);max-width:640px}
 
 /* ---------- Quote box ---------- */
-.quote{padding-top:56px;padding-bottom:88px;scroll-margin-top:80px}
+.quote{padding-top:56px;padding-bottom:88px;scroll-margin-top:120px}
 @media (min-width:721px){.quote{padding-top:72px;padding-bottom:104px}}
 .quote-box{position:relative;overflow:hidden;background:var(--panel);border:1px solid rgba(201,164,92,.45);border-radius:22px;padding:56px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
 @media (min-width:721px){.quote-box{padding:72px 48px}}
@@ -340,3 +340,11 @@ p{margin:0}
   .pop:hover,.pop:focus-within{translate:none;scale:none}
   .btn:hover,.btn:focus-visible,.btn-outline:hover,.btn-outline:focus-visible,.chip:hover,.chip:focus-visible,.opt:hover,.opt:focus-visible{transform:none}
 }
+
+/* Google reviews (filled from rating.json; hidden if there are none) */
+.reviews{padding-bottom:56px}
+.review-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.review{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;margin:0}
+.review-stars{color:var(--gold);letter-spacing:3px;font-size:15px}
+.review-text{color:var(--text-2);font-size:16px;line-height:1.6;margin:0}
+.review-by{font-family:var(--small);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-top:auto}

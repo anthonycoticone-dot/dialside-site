@@ -50,14 +50,13 @@
 <body>
 <a class="skip" href="#main">Skip To Content</a>
 
-<div class="topbar">
-  <div class="wrap">
-    <span class="status"><span class="dot" data-dot aria-hidden="true"></span>Bench Hours · <span data-status>Mon–Fri 6–10 PM · Sat–Sun 8 AM–3 PM</span></span>
-    <span class="topbar-extra">Free Quotes · GTA Delivery · Calls Answered 24/7</span>
-  </div>
-</div>
-
 <header class="header">
+  <div class="topbar">
+    <div class="wrap">
+      <span class="status"><span class="dot" data-dot aria-hidden="true"></span>Bench Hours · <span data-status>Mon–Fri 6–10 PM · Sat–Sun 8 AM–3 PM</span></span>
+      <span class="topbar-extra">Free Quotes · GTA Delivery · Calls Answered 24/7</span>
+    </div>
+  </div>
   <nav class="wrap nav" aria-label="Main">
     <a class="logo" href="https://instagram.com/dialside.watches" target="_blank" rel="noopener noreferrer" aria-label="Dialside on Instagram (opens in a new tab)">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -210,6 +209,19 @@
         <span class="sm-label">Step 3 · Your Watch (Optional)</span>
         <input class="field" type="text" name="watch" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Brand and model, e.g. Tissot PRX" data-watch>
       </label>
+
+      <div class="pc-step">
+        <span class="sm-label" id="step4">Step 4 · How And When? (Optional)</span>
+        <div class="chips" role="group" aria-label="How I get the watch">
+          <button type="button" class="chip" data-handoff="drop" aria-pressed="false">Drop Off In Bolton</button>
+          <button type="button" class="chip" data-handoff="pickup" aria-pressed="false">Pick Up / Delivery</button>
+        </div>
+        <div class="chips" role="group" aria-label="Best time">
+          <button type="button" class="chip" data-when="weekday" aria-pressed="false">Weekday Evening</button>
+          <button type="button" class="chip" data-when="sat" aria-pressed="false">Saturday</button>
+          <button type="button" class="chip" data-when="sun" aria-pressed="false">Sunday</button>
+        </div>
+      </div>
     </div>
 
     <div class="pc-result">
@@ -280,6 +292,17 @@
       <figure class="reveal"><div class="frame pop"><img class="pos-vc" src="photos/hero-vacheron-overseas.jpg" width="1100" height="1467" loading="lazy" decoding="async" alt="Vacheron Constantin Overseas with pink dial"></div><figcaption><span class="name">Vacheron Constantin Overseas</span><span class="num">06</span></figcaption></figure>
     </div>
   </div>
+</section>
+
+<section class="wrap section reviews" id="reviews" aria-labelledby="reviews-h" data-reviews hidden>
+  <div class="sec-head">
+    <div>
+      <p class="label">From Google</p>
+      <h2 class="h2" id="reviews-h">What Customers Say</h2>
+    </div>
+    <a href="https://g.page/r/CbCtoLX1gtXPEBM/review" target="_blank" rel="noopener noreferrer">Leave A Review On Google →</a>
+  </div>
+  <div class="review-list" data-review-list></div>
 </section>
 
 <section class="wrap section" id="about">

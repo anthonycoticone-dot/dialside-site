@@ -60,8 +60,43 @@
         box.querySelector('[data-rating-count]').textContent = count + (count === 1 ? ' Google Review' : ' Google Reviews');
         box.setAttribute('aria-label', 'Rated ' + shown + ' out of 5 from ' + count + ' Google reviews (opens in a new tab)');
         box.hidden = false;
+        showReviews(d.reviews);
       })
       .catch(function () { /* stay hidden */ });
+  }
+
+  /* ---------- Google reviews from rating.json ---------- */
+  // Real Google reviews only (the daily workflow copies them). Shown with textContent, never as HTML.
+  function showReviews(list) {
+    var section = document.querySelector('[data-reviews]');
+    var holder = document.querySelector('[data-review-list]');
+    if (!section || !holder || !Array.isArray(list)) return;
+    var shown = 0;
+    list.slice(0, 3).forEach(function (r) {
+      if (!r || typeof r.text !== 'string' || typeof r.author !== 'string') return;
+      var stars = Math.round(Number(r.rating));
+      if (!(stars >= 4 && stars <= 5)) return;
+      var text = r.text.replace(/\s+/g, ' ').trim();
+      if (text.length < 20) return;
+      if (text.length > 260) text = text.slice(0, 257).replace(/\s+\S*$/, '') + '…';
+      var fig = document.createElement('figure');
+      fig.className = 'review';
+      var st = document.createElement('span');
+      st.className = 'review-stars';
+      st.setAttribute('aria-label', stars + ' out of 5 stars');
+      st.textContent = '★★★★★'.slice(0, stars);
+      var q = document.createElement('blockquote');
+      q.className = 'review-text';
+      q.textContent = '“' + text + '”';
+      var by = document.createElement('figcaption');
+      by.className = 'review-by';
+      var when = typeof r.when === 'string' ? r.when.slice(0, 30) : '';
+      by.textContent = r.author.slice(0, 40) + ' · Google Review' + (when ? ' · ' + when : '');
+      fig.appendChild(st); fig.appendChild(q); fig.appendChild(by);
+      holder.appendChild(fig);
+      shown++;
+    });
+    if (shown) section.hidden = false;
   }
 
   /* ---------- Price Check text builder ---------- */
@@ -102,7 +137,11 @@
     var smsEl = root.querySelector('[data-sms]');
     var announceEl = root.querySelector('[data-announce]');
     // Which services are picked, and the chosen option for each.
-    var state = { picked: { battery: true }, opt: {} };
+    var state = { picked: { battery: true }, opt: {}, handoff: '', when: '' };
+    var handoffBtns = root.querySelectorAll('[data-handoff]');
+    var whenBtns = root.querySelectorAll('[data-when]');
+    var HANDOFF = { drop: " I'd like to drop it off in Bolton.", pickup: ' Can you pick it up or deliver?' };
+    var WHEN = { weekday: ' A weekday evening works best for me.', sat: ' Saturday works best for me.', sun: ' Sunday works best for me.' };
 
     function groupFor(svc) { return root.querySelector('[data-group="' + svc + '"]'); }
     function optFor(svc) {
@@ -146,7 +185,10 @@
       var watch = cleanWatch(watchInput.value);
       var message = 'Hi Anthony, I\'d like a quote for ' + joinList(nouns) + '.' +
         (watch ? ' My watch is a ' + watch + '.' : '') +
-        (needsPhoto ? ' I can send a photo.' : '');
+        (needsPhoto ? ' I can send a photo.' : '') +
+        (HANDOFF[state.handoff] || '') + (WHEN[state.when] || '');
+      handoffBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.handoff === state.handoff ? 'true' : 'false'); });
+      whenBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.when === state.when ? 'true' : 'false'); });
 
       priceLabelEl.textContent = many ? 'Your Total' : 'Your Price';
       priceEl.textContent = price;
@@ -170,6 +212,13 @@
         state.opt[b.closest('[data-group]').dataset.group] = b.dataset.opt;
         render(true);
       });
+    });
+    // Step 4: one pick per row; tap the picked one again to clear it.
+    handoffBtns.forEach(function (b) {
+      b.addEventListener('click', function () { state.handoff = state.handoff === b.dataset.handoff ? '' : b.dataset.handoff; render(false); });
+    });
+    whenBtns.forEach(function (b) {
+      b.addEventListener('click', function () { state.when = state.when === b.dataset.when ? '' : b.dataset.when; render(false); });
     });
     watchInput.addEventListener('input', function () { render(false); });
     render(false);

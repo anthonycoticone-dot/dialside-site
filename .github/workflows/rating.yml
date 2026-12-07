@@ -1,4 +1,4 @@
-# Once a day: fetch the Google rating and review count, save to rating.json.
+# Once a day: fetch the Google rating, review count and up to 3 good reviews, save to rating.json.
 # Needs two GitHub secrets: GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID.
 # If anything looks wrong, it changes nothing and the site keeps the last good file
 # (or hides the rating if there never was one).
@@ -24,10 +24,18 @@ jobs:
         run: |
           set -euo pipefail
           case "$PLACE" in *[!A-Za-z0-9_-]*|"") echo "Bad Place ID"; exit 1;; esac
-          code=$(curl -sS --max-time 20 -w '%{http_code}' \
-            -H "X-Goog-Api-Key: $KEY" \
-            -H "X-Goog-FieldMask: rating,userRatingCount" \
-            "https://places.googleapis.com/v1/places/$PLACE" -o /tmp/raw.json)
+          fetch() {
+            curl -sS --max-time 20 -w '%{http_code}' \
+              -H "X-Goog-Api-Key: $KEY" \
+              -H "X-Goog-FieldMask: $1" \
+              "https://places.googleapis.com/v1/places/$PLACE" -o /tmp/raw.json
+          }
+          code=$(fetch "rating,userRatingCount,reviews")
+          if [ "$code" != "200" ]; then
+            # Reviews refused (e.g. not enabled on the key): fall back to rating only, as before.
+            echo "Reviews request returned HTTP $code, retrying without reviews"
+            code=$(fetch "rating,userRatingCount")
+          fi
           if [ "$code" != "200" ]; then
             echo "Google returned HTTP $code"
             jq -r '.error | "\(.status): \(.message)"' /tmp/raw.json || true
@@ -35,7 +43,15 @@ jobs:
           fi
           # Keep only the two numbers, and only if they make sense.
           jq -e '(.rating|type=="number" and .>=1 and .<=5) and (.userRatingCount|type=="number" and .>=1 and .<=100000)' /tmp/raw.json > /dev/null
-          jq '{rating: .rating, userRatingCount: .userRatingCount, updated: (now|todate)}' /tmp/raw.json > rating.json
+          # Reviews: real Google reviews only, 4-5 stars with real text, trimmed. Name, stars, text, age.
+          jq '{rating: .rating, userRatingCount: .userRatingCount,
+               reviews: ([.reviews[]?
+                 | select((.rating|type=="number") and .rating>=4 and (.text.text|type=="string") and (.text.text|length)>=20)
+                 | {author: ((.authorAttribution.displayName // "Google user")|tostring|.[0:40]),
+                    rating: .rating,
+                    text: (.text.text|.[0:280]),
+                    when: ((.relativePublishTimeDescription // "")|tostring|.[0:30])}] | .[0:3]),
+               updated: (now|todate)}' /tmp/raw.json > rating.json
           cat rating.json
       - name: Commit if changed
         run: |
