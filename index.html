@@ -133,13 +133,13 @@
       <p class="label">01 · Price Check</p>
       <h2 class="h2">Know The Price Before You Text.</h2>
     </div>
-    <p class="note">Pick what your watch needs. You'll see the price and a message ready to send me.</p>
+    <p class="note">Pick everything your watch needs. You'll see the total and a message ready to send me.</p>
   </div>
 
   <div class="pc reveal">
     <div class="pc-pick">
       <div class="pc-step">
-        <span class="sm-label" id="step1">Step 1 · What Does It Need?</span>
+        <span class="sm-label" id="step1">Step 1 · What Does It Need? (Pick Any)</span>
         <div class="chips" role="group" aria-labelledby="step1">
           <button type="button" class="chip" data-svc="battery" aria-pressed="true">Battery Change</button>
           <button type="button" class="chip" data-svc="bracelet" aria-pressed="false">Bracelet Fitting</button>
@@ -151,7 +151,8 @@
       <div class="pc-step">
         <span class="sm-label" id="step2" data-step2>Step 2 · Which Back Does It Have?</span>
 
-        <div class="opts" role="group" aria-labelledby="step2" data-group="battery">
+        <span class="sm-label sub-label" id="sub-battery" data-sublabel="battery" hidden>Battery · Which Back Does It Have?</span>
+        <div class="opts" role="group" aria-labelledby="step2 sub-battery" data-group="battery">
           <button type="button" class="opt" data-opt="screwheld" aria-pressed="true">
             <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21"/><circle cx="26" cy="26" r="14" stroke-opacity=".45"/><circle cx="14" cy="14" r="2.6"/><circle cx="38" cy="14" r="2.6"/><circle cx="14" cy="38" r="2.6"/><circle cx="38" cy="38" r="2.6"/><path d="M12.5 14h3M36.5 14h3M12.5 38h3M36.5 38h3"/></svg>
             <span class="opt-top"><span class="opt-name">Screw Held Back</span><span class="opt-price">$20</span></span>
@@ -174,7 +175,8 @@
           </button>
         </div>
 
-        <div class="opts" role="group" aria-labelledby="step2" data-group="bracelet" hidden>
+        <span class="sm-label sub-label" id="sub-bracelet" data-sublabel="bracelet" hidden>Bracelet · What Kind Of Links?</span>
+        <div class="opts" role="group" aria-labelledby="step2 sub-bracelet" data-group="bracelet" hidden>
           <button type="button" class="opt" data-opt="pin" aria-pressed="true">
             <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21"/><path d="M15 19h22v14H15zM15 26h22M26 19v14" stroke-opacity=".6"/><path d="M9 26h7M36 26h7"/></svg>
             <span class="opt-top"><span class="opt-name">Pin Links</span><span class="opt-price">$20–40</span></span>
@@ -187,14 +189,16 @@
           </button>
         </div>
 
-        <div class="opts" role="group" aria-labelledby="step2" data-group="gasket" hidden>
+        <span class="sm-label sub-label" id="sub-gasket" data-sublabel="gasket" hidden>Gasket</span>
+        <div class="opts" role="group" aria-labelledby="step2 sub-gasket" data-group="gasket" hidden>
           <button type="button" class="opt" data-opt="gasket" aria-pressed="true">
             <span class="opt-top"><span class="opt-name">Gasket Replacement</span><span class="opt-price">$5–15</span></span>
             <span class="opt-note">Keeps water and dust out.</span>
           </button>
         </div>
 
-        <div class="opts" role="group" aria-labelledby="step2" data-group="service" hidden>
+        <span class="sm-label sub-label" id="sub-service" data-sublabel="service" hidden>Full Service &amp; Repairs</span>
+        <div class="opts" role="group" aria-labelledby="step2 sub-service" data-group="service" hidden>
           <button type="button" class="opt" data-opt="full" aria-pressed="true">
             <span class="opt-top"><span class="opt-name">Full Service &amp; Repairs</span><span class="opt-price">Free Quote</span></span>
             <span class="opt-note">Running slow, stopped, crystal, water resistance, vintage. I'll look at it and give you a price before I do anything.</span>
@@ -209,7 +213,7 @@
     </div>
 
     <div class="pc-result">
-      <span class="pc-gold-label">Your Price</span>
+      <span class="pc-gold-label" data-price-label>Your Price</span>
       <div>
         <span class="pc-price" data-price>$20</span>
         <span class="pc-summary" data-summary>Battery Change · Screw Held Back</span>

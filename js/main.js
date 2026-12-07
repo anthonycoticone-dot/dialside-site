@@ -72,22 +72,44 @@
     service: { label: 'Full Service & Repairs', step: 'Step 2 · Confirm', noun: 'a repair', multi: false }
   };
 
+  var ORDER = ['battery', 'bracelet', 'gasket', 'service'];
+
+  // "$20" -> [20,20], "$20–40" -> [20,40], "Free Quote" -> null
+  function parsePrice(txt) {
+    var m = String(txt).match(/\$(\d+)(?:\s*[–-]\s*\$?(\d+))?/);
+    if (!m) return null;
+    var lo = parseInt(m[1], 10);
+    return [lo, m[2] ? parseInt(m[2], 10) : lo];
+  }
+
+  function joinList(items) {
+    if (items.length < 2) return items.join('');
+    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  }
+
   function initPriceCheck() {
     var root = document.getElementById('price-check');
     if (!root) return;
     var chips = root.querySelectorAll('[data-svc]');
     var groups = root.querySelectorAll('[data-group]');
+    var subLabels = root.querySelectorAll('[data-sublabel]');
     var step2 = root.querySelector('[data-step2]');
     var watchInput = root.querySelector('[data-watch]');
+    var priceLabelEl = root.querySelector('[data-price-label]');
     var priceEl = root.querySelector('[data-price]');
     var summaryEl = root.querySelector('[data-summary]');
     var msgEl = root.querySelector('[data-message]');
     var smsEl = root.querySelector('[data-sms]');
     var announceEl = root.querySelector('[data-announce]');
-    var state = { svc: 'battery', opt: 'screwheld' };
+    // Which services are picked, and the chosen option for each.
+    var state = { picked: { battery: true }, opt: {} };
 
-    function activeGroup() { return root.querySelector('[data-group="' + state.svc + '"]'); }
-    function activeOpt() { return activeGroup().querySelector('[data-opt="' + state.opt + '"]') || activeGroup().querySelector('[data-opt]'); }
+    function groupFor(svc) { return root.querySelector('[data-group="' + svc + '"]'); }
+    function optFor(svc) {
+      var g = groupFor(svc);
+      return (state.opt[svc] && g.querySelector('[data-opt="' + state.opt[svc] + '"]')) || g.querySelector('[data-opt]');
+    }
+    function pickedList() { return ORDER.filter(function (k) { return state.picked[k]; }); }
 
     function cleanWatch(v) {
       // Plain text only: drop control characters, squash spaces, cap the length.
@@ -95,39 +117,59 @@
     }
 
     function render(announce) {
-      var svc = CATALOG[state.svc];
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.svc === state.svc ? 'true' : 'false'); });
-      groups.forEach(function (g) { g.hidden = g.dataset.group !== state.svc; });
-      step2.textContent = svc.step;
-      var optBtn = activeOpt();
-      activeGroup().querySelectorAll('[data-opt]').forEach(function (b) { b.setAttribute('aria-pressed', b === optBtn ? 'true' : 'false'); });
+      var list = pickedList();
+      var many = list.length > 1;
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', state.picked[c.dataset.svc] ? 'true' : 'false'); });
+      groups.forEach(function (g) { g.hidden = !state.picked[g.dataset.group]; });
+      subLabels.forEach(function (l) { l.hidden = !many || !state.picked[l.dataset.sublabel]; });
+      step2.textContent = many ? 'Step 2 · Pick The Details' : CATALOG[list[0]].step;
 
-      var optName = optBtn.querySelector('.opt-name').textContent;
-      var price = optBtn.querySelector('.opt-price').textContent;
-      var isUnsure = optBtn.dataset.opt === 'unsure';
-      var detail = svc.multi && !isUnsure ? ' (' + optName.toLowerCase() + ')' : '';
+      var lo = 0, hi = 0, hasPriced = false, needsQuote = false, needsPhoto = false;
+      var nouns = [], summary = [];
+      list.forEach(function (k) {
+        var svc = CATALOG[k];
+        var optBtn = optFor(k);
+        groupFor(k).querySelectorAll('[data-opt]').forEach(function (b) { b.setAttribute('aria-pressed', b === optBtn ? 'true' : 'false'); });
+        var optName = optBtn.querySelector('.opt-name').textContent;
+        var isUnsure = optBtn.dataset.opt === 'unsure';
+        var range = parsePrice(optBtn.querySelector('.opt-price').textContent);
+        if (range) { lo += range[0]; hi += range[1]; hasPriced = true; } else { needsQuote = true; }
+        if (isUnsure || k === 'service') needsPhoto = true;
+        nouns.push(svc.noun + (svc.multi && !isUnsure ? ' (' + optName.toLowerCase() + ')' : ''));
+        summary.push(svc.multi ? svc.label + ' · ' + optName : svc.label);
+      });
+
+      var price;
+      if (!hasPriced) price = 'Free Quote';
+      else price = '$' + lo + (hi > lo ? '–' + hi : '') + (needsQuote ? ' + Quote' : '');
+
       var watch = cleanWatch(watchInput.value);
-      var message = 'Hi Anthony, I\'d like a quote for ' + svc.noun + detail + '.' +
+      var message = 'Hi Anthony, I\'d like a quote for ' + joinList(nouns) + '.' +
         (watch ? ' My watch is a ' + watch + '.' : '') +
-        (isUnsure || state.svc === 'service' ? ' I can send a photo.' : '');
+        (needsPhoto ? ' I can send a photo.' : '');
 
+      priceLabelEl.textContent = many ? 'Your Total' : 'Your Price';
       priceEl.textContent = price;
-      summaryEl.textContent = svc.multi ? svc.label + ' · ' + optName : svc.label;
+      summaryEl.textContent = summary.join(' + ');
       msgEl.textContent = message;
       // "?&body=" is read by both iPhone and Android texting apps.
       smsEl.setAttribute('href', 'sms:' + PHONE + '?&body=' + encodeURIComponent(message));
-      if (announce) announceEl.textContent = 'Your price: ' + price + '. ' + summaryEl.textContent + '.';
+      if (announce) announceEl.textContent = (many ? 'Your total: ' : 'Your price: ') + price + '. ' + summaryEl.textContent + '.';
     }
 
     chips.forEach(function (c) {
       c.addEventListener('click', function () {
-        state.svc = c.dataset.svc;
-        state.opt = root.querySelector('[data-group="' + state.svc + '"] [data-opt]').dataset.opt;
+        var k = c.dataset.svc;
+        if (state.picked[k] && pickedList().length === 1) return; // always keep one picked
+        state.picked[k] = !state.picked[k];
         render(true);
       });
     });
     root.querySelectorAll('[data-opt]').forEach(function (b) {
-      b.addEventListener('click', function () { state.opt = b.dataset.opt; render(true); });
+      b.addEventListener('click', function () {
+        state.opt[b.closest('[data-group]').dataset.group] = b.dataset.opt;
+        render(true);
+      });
     });
     watchInput.addEventListener('input', function () { render(false); });
     render(false);

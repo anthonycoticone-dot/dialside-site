@@ -143,6 +143,8 @@ p{margin:0}
 .chip,.opt{font:inherit;cursor:pointer;color:var(--text);transition:transform .2s var(--ease),border-color .2s ease,background-color .2s ease,color .2s ease}
 .chip{font-size:15px;font-weight:500;min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid var(--field);background:transparent}
 .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.chip[aria-pressed="true"]::before{content:"\2713";margin-right:6px}
+.sub-label{color:var(--gold);margin-top:6px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 .opt{text-align:left;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);min-height:44px}
 .opt[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,164,92,.08)}
