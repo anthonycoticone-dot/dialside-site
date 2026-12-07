@@ -1,5 +1,25 @@
 {
   "rating": 4.7,
   "userRatingCount": 6,
-  "updated": "2026-12-06T18:45:47Z"
+  "reviews": [
+    {
+      "author": "Mike Molinaro",
+      "rating": 4,
+      "text": "Great service! Had my watch serviced here and it came out running perfectly, fair price compared to other places I’ve been too, and clear communication the whole way through. Highly recommend for anyone needing quality watch repair.",
+      "when": "3 months ago"
+    },
+    {
+      "author": "Dyllan Blazys",
+      "rating": 4,
+      "text": "Had a great experience with Dialside Watch Services! Professional, friendly, and excellent attention to detail. My watch came back looking amazing and I couldn’t be happier with the service. Highly recommend!",
+      "when": "3 months ago"
+    },
+    {
+      "author": "MattDarp369",
+      "rating": 5,
+      "text": "My go-to watch repair service. Quick, easy and reliable. Couldn't be happier with the results. Will definitely be coming back.",
+      "when": "5 months ago"
+    }
+  ],
+  "updated": "2026-12-07T06:08:18Z"
 }
