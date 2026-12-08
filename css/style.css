@@ -352,3 +352,10 @@ p{margin:0}
 /* Phones: the pinned header is taller, so menu jumps stop lower (must come after .section/.quote) */
 .band{scroll-margin-top:110px}
 @media (max-width:720px){.section,.quote{scroll-margin-top:160px}.band{scroll-margin-top:140px}}
+
+/* Even line breaks: no lonely last word on headings, fewer orphans in paragraphs (browsers without support ignore it) */
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+
+/* iPhone in landscape: keep content clear of the notch (viewport-fit=cover is on) */
+.wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
