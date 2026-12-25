@@ -10,24 +10,55 @@
   function torontoNow() {
     // Read the parts of the current time in Toronto, whatever the visitor's own time zone.
     var parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Toronto', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+      timeZone: 'America/Toronto', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
     }).formatToParts(new Date());
     var out = {};
     parts.forEach(function (p) { out[p.type] = p.value; });
-    var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-    return { day: days[out.weekday], hour: parseInt(out.hour, 10) % 24 + parseInt(out.minute, 10) / 60 };
+    return { date: new Date(Date.UTC(+out.year, out.month - 1, +out.day)), hour: parseInt(out.hour, 10) % 24 + parseInt(out.minute, 10) / 60 };
   }
   function hoursFor(day) { return (day === 0 || day === 6) ? [8, 15] : [18, 22]; }
+  // Closed on Ontario's public holidays. Worked out for any year; delete a line to open that day.
+  function isHoliday(date) {
+    var y = date.getUTCFullYear(), m = date.getUTCMonth() + 1, d = date.getUTCDate(), wd = date.getUTCDay();
+    var is = function (mm, dd) { return m === mm && d === dd; };
+    var nthMonday = function (mm, n) { return m === mm && wd === 1 && Math.ceil(d / 7) === n; };
+    return is(1, 1) ||                                    // New Year's Day
+      nthMonday(2, 3) ||                                  // Family Day
+      date.getTime() === easter(y) - 2 * DAY ||           // Good Friday
+      (m === 5 && wd === 1 && d >= 18 && d <= 24) ||      // Victoria Day
+      is(7, 1) ||                                         // Canada Day
+      nthMonday(9, 1) ||                                  // Labour Day
+      nthMonday(10, 2) ||                                 // Thanksgiving
+      is(12, 25) ||                                       // Christmas Day
+      is(12, 26);                                         // Boxing Day
+  }
+  var DAY = 864e5;
+  function easter(y) { // Easter Sunday (Gregorian calendar)
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100;
+    var h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    var l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7;
+    var k = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+    return Date.UTC(y, Math.floor(k / 31) - 1, k % 31 + 1);
+  }
+  // The next day the bench is open, after the given one: "Tomorrow At 8 AM" or "Sunday At 8 AM".
+  function nextOpen(date) {
+    var names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var n = 1, next = new Date(date.getTime() + DAY);
+    while (isHoliday(next)) { n++; next = new Date(next.getTime() + DAY); }
+    var day = next.getUTCDay();
+    return (n === 1 ? 'Tomorrow' : names[day]) + ' At ' + fmt(hoursFor(day)[0]);
+  }
   function fmt(h) { return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); }
 
   function benchStatus() {
     try {
       var t = torontoNow();
-      if (isNaN(t.day) || isNaN(t.hour)) throw new Error('bad time');
-      var oc = hoursFor(t.day);
+      if (isNaN(t.date.getTime()) || isNaN(t.hour)) throw new Error('bad time');
+      if (isHoliday(t.date)) return { open: false, text: 'Closed Until ' + nextOpen(t.date).split(' At ')[0] };
+      var oc = hoursFor(t.date.getUTCDay());
       if (t.hour >= oc[0] && t.hour < oc[1]) return { open: true, text: 'Open Now · Until ' + fmt(oc[1]) };
       if (t.hour < oc[0]) return { open: false, text: (oc[0] >= 17 ? 'Opens Tonight At ' : 'Opens Today At ') + fmt(oc[0]) };
-      return { open: false, text: 'Opens Tomorrow At ' + fmt(hoursFor((t.day + 1) % 7)[0]) };
+      return { open: false, text: 'Opens ' + nextOpen(t.date) };
     } catch (e) {
       return null; // keep the plain hours already in the page
     }
